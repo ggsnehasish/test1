@@ -1,0 +1,625 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>Winter Arc | Study Planner</title>
+<link rel="manifest" href="manifest.json">
+
+<style>
+:root {
+  --bg:#090909;
+  --panel:#151515;
+  --panel2:#202020;
+  --orange:#ff7a18;
+  --white:#ffffff;
+  --muted:#aaaaaa;
+  --border:#333333;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--white);
+  font-family:Arial,sans-serif;
+}
+header{
+  padding:25px 15px;
+  text-align:center;
+  border-bottom:2px solid var(--orange);
+  background:linear-gradient(135deg,#090909,#211006);
+}
+.logo{
+  color:var(--orange);
+  font-size:35px;
+  font-weight:900;
+  letter-spacing:3px;
+}
+header p{color:var(--muted);margin:8px 0 0}
+.container{max-width:1100px;margin:auto;padding:18px}
+.panel{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:18px;
+  margin-bottom:18px;
+}
+h2{
+  color:var(--orange);
+  font-size:19px;
+  margin-top:0;
+}
+select,input,textarea,button{
+  font:inherit;
+  border-radius:8px;
+}
+select,input,textarea{
+  background:#242424;
+  color:white;
+  border:1px solid #444;
+  padding:11px;
+  width:100%;
+  outline:none;
+}
+button{
+  background:var(--orange);
+  color:#111;
+  border:0;
+  padding:11px 15px;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:hover{opacity:.85}
+.controls{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+  gap:12px;
+}
+.tabs{
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
+}
+.tabs button{
+  background:#292929;
+  color:white;
+}
+.tabs button.active{background:var(--orange);color:#111}
+.progress-bg{
+  background:#333;
+  height:13px;
+  border-radius:20px;
+  overflow:hidden;
+  margin:12px 0;
+}
+.progress-fill{
+  height:100%;
+  width:0;
+  background:var(--orange);
+  transition:width .3s;
+}
+.stat{
+  font-size:27px;
+  color:var(--orange);
+  font-weight:bold;
+}
+.task{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  background:var(--panel2);
+  padding:12px;
+  margin:8px 0;
+  border-radius:9px;
+}
+.task input{
+  width:19px;
+  height:19px;
+  accent-color:var(--orange);
+  margin-top:2px;
+}
+.task label{flex:1;line-height:1.5}
+.task small{display:block;color:var(--muted)}
+.task input:checked + label{
+  text-decoration:line-through;
+  opacity:.55;
+}
+.day-title{
+  color:var(--orange);
+  font-size:18px;
+  margin:20px 0 8px;
+}
+.goal-row{
+  display:flex;
+  gap:8px;
+  margin:9px 0;
+}
+.goal-row input{flex:1;min-width:0}
+.goal-row button{white-space:nowrap}
+textarea{min-height:110px;resize:vertical}
+table{width:100%;border-collapse:collapse}
+th,td{
+  border:1px solid #444;
+  padding:10px 7px;
+  text-align:left;
+}
+th{background:#292929;color:var(--orange)}
+td input{min-width:65px}
+.table-wrap{overflow-x:auto}
+footer{
+  text-align:center;
+  color:var(--muted);
+  padding:20px;
+  font-size:12px;
+}
+@media(max-width:600px){
+  .logo{font-size:28px}
+  .container{padding:11px}
+  .panel{padding:13px}
+  th,td{font-size:12px;padding:7px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">WINTER ARC</div>
+  <p>PLAN • STUDY • FOCUS • ACHIEVE</p>
+</header>
+
+<main class="container">
+
+<section class="panel">
+  <h2>YOUR PLANNER</h2>
+  <div class="controls">
+    <div>
+      <label for="month">Select Month</label>
+      <input type="month" id="month">
+    </div>
+    <div>
+      <label for="week">Select Week</label>
+      <select id="week">
+        <option value="1">Week 1</option>
+        <option value="2">Week 2</option>
+        <option value="3">Week 3</option>
+        <option value="4">Week 4</option>
+        <option value="5">Week 5</option>
+      </select>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>WEEKLY PROGRESS</h2>
+  <div class="stat" id="progressText">0%</div>
+  <div class="progress-bg">
+    <div class="progress-fill" id="progressBar"></div>
+  </div>
+  <p id="taskCount">0 of 0 tasks completed</p>
+  <h2>MONTHLY PROGRESS</h2>
+  <div class="stat" id="monthlyText">0%</div>
+  <div class="progress-bg">
+    <div class="progress-fill" id="monthlyBar"></div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>WEEKLY SCHEDULE</h2>
+  <div class="tabs" id="dayTabs"></div>
+  <div id="schedule"></div>
+</section>
+
+<section class="panel">
+  <h2>MY WEEKLY GOALS</h2>
+  <div id="goalList"></div>
+  <div class="goal-row">
+    <input id="goalInput" placeholder="Write a new weekly goal...">
+    <button onclick="addGoal()">ADD</button>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>CBSE PRACTICE TRACKER</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Subject</th>
+          <th>Chapter / Paper</th>
+          <th>Score</th>
+          <th>Reviewed</th>
+        </tr>
+      </thead>
+      <tbody id="practiceBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>DAILY NOTES</h2>
+  <textarea id="notes" placeholder="Write your thoughts, doubts and important reminders..."></textarea>
+</section>
+
+<section class="panel">
+  <h2>MONTHLY REVIEW</h2>
+  <label>What went well this month?</label>
+  <textarea id="reviewGood" placeholder="Your achievements..."></textarea>
+  <br><br>
+  <label>What should I improve next month?</label>
+  <textarea id="reviewImprove" placeholder="Your improvements..."></textarea>
+  <br><br>
+  <button onclick="saveData()">SAVE ALL PROGRESS</button>
+</section>
+
+</main>
+
+<footer>
+  WINTER ARC • CONSISTENCY IS THE KEY TO SUCCESS
+</footer>
+
+<script>
+const days = [
+  "Monday","Tuesday","Wednesday","Thursday",
+  "Friday","Saturday","Sunday"
+];
+
+const schedules = {
+Monday:[
+["07:00–08:00","Morning routine"],
+["08:00–10:00","Self-study"],
+["10:00–12:00","Study / practice"],
+["12:00–13:30","Bath, lunch and break"],
+["13:30–15:30","Self-study"],
+["16:30–18:30","Tuition"],
+["18:30–20:30","Tuition"],
+["20:30–23:30","Online classes"]
+],
+Tuesday:[
+["07:00–08:00","Morning routine"],
+["08:00–10:00","Self-study"],
+["10:00–12:00","Study / practice"],
+["12:00–13:30","Bath, lunch and break"],
+["13:30–15:30","Self-study"],
+["16:30–18:30","Tuition"],
+["19:00–20:30","Tuition"],
+["20:30–23:30","Online classes (first few minutes may be missed)"]
+],
+Wednesday:[
+["06:30–09:00","Morning tuition"],
+["09:00–10:00","Breakfast and break"],
+["10:00–12:00","Sample paper"],
+["12:00–13:30","Bath and lunch"],
+["13:30–15:30","Paper corrections"],
+["16:30–18:30","Evening tuition"],
+["20:30–23:30","Online classes"]
+],
+Thursday:[
+["07:00–08:00","Morning routine"],
+["08:00–10:00","Sample paper"],
+["10:00–12:00","Checking"],
+["12:00–13:30","Bath, lunch and break"],
+["13:30–15:30","Self-study"],
+["16:30–18:30","Tuition"],
+["20:30–23:30","Online classes"]
+],
+Friday:[
+["07:00–08:00","Morning routine"],
+["08:00–10:00","Sample paper"],
+["10:00–12:00","Checking"],
+["12:00–13:30","Bath, lunch and break"],
+["13:30–15:30","Self-study"],
+["16:30–18:30","Tuition"],
+["20:30–23:30","Online classes"]
+],
+Saturday:[
+["07:00–08:00","Morning routine"],
+["08:00–10:00","Sample paper"],
+["10:00–12:00","Checking"],
+["12:00–13:30","Bath, lunch and break"],
+["13:30–15:30","Weekly revision"],
+["16:30–18:30","Tuition"],
+["20:30–23:30","Online classes"]
+],
+Sunday:[
+["07:00–07:30","Get ready"],
+["07:30–09:00","Tuition"],
+["09:00–10:30","Breakfast"],
+["10:30–12:00","Tuition"],
+["12:00–13:30","Bath and lunch"],
+["13:30 onwards","Free time"],
+["00:00","Bedtime"]
+]
+};
+
+const subjects = [
+"Maths","Science","Social Science","English","Hindi"
+];
+
+let currentDay = "Monday";
+let currentKey = "";
+let allData = {};
+let activeData = {};
+
+const $ = id => document.getElementById(id);
+
+function getKey(){
+  return $("month").value + "-week-" + $("week").value;
+}
+
+function loadAll(){
+  try{
+    allData = JSON.parse(localStorage.getItem("winterArcData") || "{}");
+  }catch(e){
+    allData = {};
+  }
+}
+
+function saveData(){
+  if(!currentKey) return;
+
+  activeData.notes = $("notes").value;
+  activeData.reviewGood = $("reviewGood").value;
+  activeData.reviewImprove = $("reviewImprove").value;
+
+  allData[currentKey] = activeData;
+  localStorage.setItem("winterArcData",JSON.stringify(allData));
+  updateProgress();
+}
+
+function loadWeek(){
+  saveData();
+
+  currentKey = getKey();
+  activeData = allData[currentKey] || {
+    tasks:{},
+    goals:[],
+    practice:{},
+    notes:"",
+    reviewGood:"",
+    reviewImprove:""
+  };
+
+  $("notes").value = activeData.notes || "";
+  $("reviewGood").value = activeData.reviewGood || "";
+  $("reviewImprove").value = activeData.reviewImprove || "";
+
+  renderTabs();
+  renderSchedule();
+  renderGoals();
+  renderPractice();
+  updateProgress();
+}
+
+function renderTabs(){
+  $("dayTabs").innerHTML = "";
+
+  days.forEach(day=>{
+    const button = document.createElement("button");
+    button.textContent = day.slice(0,3);
+    button.className = day === currentDay ? "active" : "";
+
+    button.onclick = ()=>{
+      currentDay = day;
+      renderTabs();
+      renderSchedule();
+    };
+
+    $("dayTabs").appendChild(button);
+  });
+}
+
+function renderSchedule(){
+  const container = $("schedule");
+  container.innerHTML = `<div class="day-title">${currentDay}</div>`;
+
+  schedules[currentDay].forEach((item,index)=>{
+    const id = currentDay + "-" + index;
+    const checked = !!activeData.tasks[id];
+
+    const task = document.createElement("div");
+    task.className = "task";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = checked;
+
+    const label = document.createElement("label");
+    label.innerHTML =
+      `<strong>${item[1]}</strong><small>${item[0]}</small>`;
+
+    checkbox.onchange = ()=>{
+      activeData.tasks[id] = checkbox.checked;
+      saveData();
+      label.style.opacity = checkbox.checked ? ".55" : "1";
+      label.style.textDecoration = checkbox.checked ? "line-through" : "none";
+    };
+
+    if(checked){
+      label.style.opacity = ".55";
+      label.style.textDecoration = "line-through";
+    }
+
+    task.append(checkbox,label);
+    container.appendChild(task);
+  });
+}
+
+function addGoal(){
+  const input = $("goalInput");
+  const value = input.value.trim();
+
+  if(!value) return;
+
+  activeData.goals.push({text:value,done:false});
+  input.value = "";
+  saveData();
+  renderGoals();
+}
+
+function renderGoals(){
+  const container = $("goalList");
+  container.innerHTML = "";
+
+  activeData.goals.forEach((goal,index)=>{
+    const row = document.createElement("div");
+    row.className = "task";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = goal.done;
+
+    const label = document.createElement("label");
+    label.textContent = goal.text;
+
+    if(goal.done){
+      label.style.textDecoration = "line-through";
+      label.style.opacity = ".55";
+    }
+
+    checkbox.onchange = ()=>{
+      goal.done = checkbox.checked;
+      saveData();
+      renderGoals();
+    };
+
+    const remove = document.createElement("button");
+    remove.textContent = "×";
+    remove.onclick = ()=>{
+      activeData.goals.splice(index,1);
+      saveData();
+      renderGoals();
+    };
+
+    row.append(checkbox,label,remove);
+    container.appendChild(row);
+  });
+}
+
+function renderPractice(){
+  const body = $("practiceBody");
+  body.innerHTML = "";
+
+  subjects.forEach(subject=>{
+    const record = activeData.practice[subject] || {
+      chapter:"",
+      score:"",
+      reviewed:false
+    };
+
+    const row = document.createElement("tr");
+
+    const name = document.createElement("td");
+    name.textContent = subject;
+
+    const chapterCell = document.createElement("td");
+    const chapter = document.createElement("input");
+    chapter.placeholder = "Chapter / paper";
+    chapter.value = record.chapter;
+    chapter.onchange = ()=>{
+      record.chapter = chapter.value;
+      saveData();
+    };
+    chapterCell.appendChild(chapter);
+
+    const scoreCell = document.createElement("td");
+    const score = document.createElement("input");
+    score.placeholder = "Score";
+    score.value = record.score;
+    score.onchange = ()=>{
+      record.score = score.value;
+      saveData();
+    };
+    scoreCell.appendChild(score);
+
+    const reviewCell = document.createElement("td");
+    const review = document.createElement("input");
+    review.type = "checkbox";
+    review.checked = record.reviewed;
+    review.onchange = ()=>{
+      record.reviewed = review.checked;
+      saveData();
+    };
+    reviewCell.appendChild(review);
+
+    row.append(name,chapterCell,scoreCell,reviewCell);
+    body.appendChild(row);
+
+    activeData.practice[subject] = record;
+  });
+}
+
+function updateProgress(){
+  let total = 0;
+  let done = 0;
+
+  days.forEach(day=>{
+    schedules[day].forEach((item,index)=>{
+      total++;
+      if(activeData.tasks[day+"-"+index]) done++;
+    });
+  });
+
+  const percentage = total ? Math.round(done/total*100) : 0;
+
+  $("progressText").textContent = percentage + "%";
+  $("progressBar").style.width = percentage + "%";
+  $("taskCount").textContent = done + " of " + total + " tasks completed";
+
+  let monthlyDone = 0;
+  let monthlyTotal = 0;
+
+  const month = $("month").value;
+
+  for(let week=1;week<=5;week++){
+    const data = allData[month+"-week-"+week] || {tasks:{}};
+
+    days.forEach(day=>{
+      schedules[day].forEach((item,index)=>{
+        monthlyTotal++;
+        if(data.tasks && data.tasks[day+"-"+index]) monthlyDone++;
+      });
+    });
+  }
+
+  const monthlyPercentage = Math.round(monthlyDone/monthlyTotal*100);
+
+  $("monthlyText").textContent = monthlyPercentage + "%";
+  $("monthlyBar").style.width = monthlyPercentage + "%";
+}
+
+$("month").value = new Date().toISOString().slice(0,7);
+
+$("month").addEventListener("change",loadWeek);
+$("week").addEventListener("change",loadWeek);
+
+$("notes").addEventListener("input",()=>{
+  activeData.notes = $("notes").value;
+  saveData();
+});
+
+$("reviewGood").addEventListener("input",()=>{
+  activeData.reviewGood = $("reviewGood").value;
+  saveData();
+});
+
+$("reviewImprove").addEventListener("input",()=>{
+  activeData.reviewImprove = $("reviewImprove").value;
+  saveData();
+});
+
+loadAll();
+loadWeek();
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("./service-worker.js")
+      .catch(error=>console.log("Service worker:",error));
+  });
+}
+</script>
+
+</body>
+</html>
